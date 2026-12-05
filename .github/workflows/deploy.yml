@@ -32,7 +32,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: Deploy over SSH
-        if: ${{ secrets.SERVER_HOST != '' && secrets.SERVER_USER != '' && (secrets.SERVER_SSH_KEY != '' || secrets.SERVER_PASSWORD != '') }}
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
