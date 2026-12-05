@@ -5,8 +5,8 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
-    "build:apk": "npx eas-cli build --platform android --profile preview",
-    "build:apk:prod": "npx eas-cli build --platform android --profile production"
+    "build:apk": "eas build --platform android --profile preview",
+    "build:apk:prod": "eas build --platform android --profile production"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.1.2",
