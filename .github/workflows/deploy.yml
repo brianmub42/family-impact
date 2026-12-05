@@ -55,5 +55,11 @@ jobs:
             fi
             pm2 startOrReload ecosystem.config.js --update-env
             pm2 save
-            sleep 3
-            curl -fsS http://127.0.0.1:3042/health
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS http://127.0.0.1:3042/health; then
+                echo ""
+                exit 0
+              fi
+              sleep 2
+            done
+            exit 1
