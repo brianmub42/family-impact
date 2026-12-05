@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -99,9 +100,7 @@ function MainApp() {
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" backgroundColor="#0f172a" />
         <View style={styles.centerBox}>
-          <View style={styles.logoBadge}>
-            <Text style={styles.logoPlus}>+</Text>
-          </View>
+          <Image source={require('./assets/icon.png')} style={styles.logoImg} />
           <Text style={styles.brandTitle}>FI-CMIS Mobile</Text>
           <ActivityIndicator size="large" color="#3b82f6" style={{ marginTop: 18 }} />
         </View>
@@ -255,6 +254,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 28,
     backgroundColor: '#0f172a',
+  },
+  logoImg: {
+    width: 96,
+    height: 96,
+    borderRadius: 24,
+    marginBottom: 18,
   },
   logoBadge: {
     width: 72,

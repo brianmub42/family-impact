@@ -87,8 +87,8 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: mobile-v1.0.0
-          name: FI-CMIS Mobile Android APK (v1.0.0)
+          tag_name: mobile-v1.0.1
+          name: FI-CMIS Mobile Android APK (v1.0.1)
           body: |
             Standalone Android APK for **FI-CMIS Mobile**, pre-configured to connect to `http://212.90.121.97:3042`.
 
