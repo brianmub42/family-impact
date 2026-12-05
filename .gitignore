@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+mobile/node_modules/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Local persistent PGlite database (never commit local data)
+data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Expo / Mobile build artifacts
+mobile/.expo/
+mobile/dist/
+*.apk
+*.aab
+*.jks
+*.keystore
