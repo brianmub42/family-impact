@@ -1,13 +1,13 @@
-# Nginx Reverse Proxy Configuration for FI-CMIS
-# Save to /etc/nginx/sites-available/fi-cmis and symlink to /etc/nginx/sites-enabled/
-# Then run: sudo certbot --nginx -d cmis.familyimpact.org.zw
+# Dedicated Nginx Reverse Proxy Configuration for FI-CMIS
+# Save as its own site file: /etc/nginx/sites-available/family-impact-cmis
+# (Does NOT overwrite existing sites or default configs)
 
 server {
     listen 80;
     server_name cmis.familyimpact.org.zw;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:3042;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';

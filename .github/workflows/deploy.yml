@@ -41,10 +41,15 @@ jobs:
           port: ${{ secrets.SERVER_PORT || 22 }}
           script: |
             set -e
-            APP_DIR="${{ secrets.SERVER_APP_DIR || '/var/www/fi-cmis' }}"
+            APP_DIR="${{ secrets.SERVER_APP_DIR || '/var/www/family-impact-cmis' }}"
+            mkdir -p "$APP_DIR"
             cd "$APP_DIR"
-            git pull origin main
+            if [ ! -d ".git" ]; then
+              git clone https://github.com/brianmub42/family-impact.git .
+            else
+              git pull origin main
+            fi
             npm ci
             pm2 startOrReload ecosystem.config.js --update-env
             pm2 save
-            curl -fsS http://127.0.0.1:3000/health
+            curl -fsS http://127.0.0.1:3042/health
