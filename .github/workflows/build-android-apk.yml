@@ -38,25 +38,15 @@ jobs:
 
       - name: Generate native Android project via Expo Prebuild
         working-directory: mobile
-        run: npx expo prebuild --platform android --non-interactive
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --clean
 
-      - name: Build standalone Release APK (with embedded JS bundle)
+      - name: Generate release keystore & configure Gradle signing
         working-directory: mobile/android
         run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-
-      - name: Sign Release APK for direct Android installation
-        working-directory: mobile/android
-        run: |
-          APK_IN="app/build/outputs/apk/release/app-release-unsigned.apk"
-          if [ ! -f "$APK_IN" ]; then
-            APK_IN="app/build/outputs/apk/release/app-release.apk"
-          fi
-          echo "Found APK: $APK_IN"
-
           keytool -genkeypair -v \
-            -keystore fi-cmis-release.keystore \
+            -keystore app/fi-cmis-release.keystore \
             -alias fi-cmis \
             -keyalg RSA \
             -keysize 2048 \
@@ -65,17 +55,22 @@ jobs:
             -keypass FamilyImpact2026 \
             -dname "CN=Family Impact, OU=IT, O=Family Impact Zimbabwe, L=Harare, C=ZW"
 
-          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$APK_IN" app-aligned.apk
-          "$BUILD_TOOLS_DIR/apksigner" sign \
-            --ks fi-cmis-release.keystore \
-            --ks-key-alias fi-cmis \
-            --ks-pass pass:FamilyImpact2026 \
-            --key-pass pass:FamilyImpact2026 \
-            --out fi-cmis-mobile.apk \
-            app-aligned.apk
+          # Configure release signing directly in app/build.gradle so AGP handles
+          # proper alignment and v1/v2/v3 signing in a single clean pass
+          node ../scripts/configure-release-signing.js
 
-          "$BUILD_TOOLS_DIR/apksigner" verify fi-cmis-mobile.apk
+      - name: Build standalone signed Release APK (with embedded JS bundle)
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Verify signed Release APK
+        working-directory: mobile/android
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk fi-cmis-mobile.apk
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose fi-cmis-mobile.apk
           ls -lh fi-cmis-mobile.apk
 
       - name: Upload APK as Workflow Artifact
@@ -87,15 +82,22 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: mobile-v1.0.1
-          name: FI-CMIS Mobile Android APK (v1.0.1)
+          tag_name: mobile-v1.0.2
+          name: FI-CMIS Mobile Android APK (v1.0.2)
           body: |
             Standalone Android APK for **FI-CMIS Mobile**, pre-configured to connect to `http://212.90.121.97:3042`.
 
+            ### What's Fixed in v1.0.2
+            - Aligned React Native (`0.79.6`) with Expo SDK 53 (`53.0.27`) to prevent native startup crashes.
+            - Disabled New Architecture (`newArchEnabled: false`) and enabled `useLegacyPackaging: true` (`extractNativeLibs="true"`) for broad compatibility across Android 7–16 devices.
+            - Signed cleanly via Gradle AGP instead of post-hoc re-zipaligning over debug signatures.
+            - Added WebView mixed-content / renderer recovery and a top-level Error Boundary.
+
             ### Installation Instructions
-            1. Download **`fi-cmis-mobile.apk`** below on your Android phone or tablet.
-            2. Tap the downloaded file and allow **"Install from unknown sources"** if prompted.
-            3. Open **FI-CMIS Mobile** — you can change the server URL anytime using the bottom-right `⚙` button.
+            1. If you previously installed v1.0.1, **uninstall it first**.
+            2. Download **`fi-cmis-mobile.apk`** below on your Android phone or tablet.
+            3. Tap the downloaded file and allow **"Install from unknown sources"** if prompted.
+            4. Open **FI-CMIS Mobile** — you can change the server URL anytime using the bottom-right `⚙` button.
           files: mobile/android/fi-cmis-mobile.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

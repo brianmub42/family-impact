@@ -2,7 +2,8 @@
   "expo": {
     "name": "FI-CMIS Mobile",
     "slug": "fi-cmis-mobile",
-    "version": "1.0.1",
+    "version": "1.0.2",
+    "newArchEnabled": false,
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,7 +14,7 @@
     },
     "android": {
       "package": "zw.org.familyimpact.cmis",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f172a"
@@ -28,7 +29,8 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true
+            "usesCleartextTraffic": true,
+            "useLegacyPackaging": true
           }
         }
       ]

@@ -138,6 +138,9 @@ function MainApp() {
             ref={webViewRef}
             source={{ uri: serverUrl }}
             style={styles.webview}
+            originWhitelist={['*']}
+            mixedContentMode="compatibility"
+            setSupportMultipleWindows={false}
             javaScriptEnabled
             domStorageEnabled
             sharedCookiesEnabled
@@ -147,6 +150,11 @@ function MainApp() {
             onLoadStart={() => setLoading(true)}
             onLoadEnd={() => setLoading(false)}
             onNavigationStateChange={(nav) => setCanGoBack(nav.canGoBack)}
+            onRenderProcessGone={() => {
+              setLoading(false);
+              setHasError(true);
+              setErrorMessage('WebView renderer restarted. Tap Retry Connection.');
+            }}
             onError={(e) => {
               setLoading(false);
               setHasError(true);
@@ -227,11 +235,48 @@ function MainApp() {
   );
 }
 
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected application error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={styles.centerBox}>
+          <View style={[styles.logoBadge, { backgroundColor: '#be123c' }]}>
+            <Text style={styles.logoPlus}>!</Text>
+          </View>
+          <Text style={styles.brandTitle}>FI-CMIS Recovery Mode</Text>
+          <Text style={styles.errorSub}>
+            An unexpected error occurred on startup. Tap below to reload.
+          </Text>
+          <Text style={styles.errorDetail}>{this.state.message}</Text>
+          <Pressable
+            style={[styles.primaryBtn, { marginTop: 20 }]}
+            onPress={() => this.setState({ hasError: false, message: '' })}
+          >
+            <Text style={styles.primaryBtnText}>Reload App</Text>
+          </Pressable>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <MainApp />
-    </SafeAreaProvider>
+    <AppErrorBoundary>
+      <SafeAreaProvider>
+        <MainApp />
+      </SafeAreaProvider>
+    </AppErrorBoundary>
   );
 }
 

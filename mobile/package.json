@@ -4,9 +4,10 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "build:apk": "eas build --platform android --profile preview",
-    "build:apk:prod": "eas build --platform android --profile production"
+    "build:apk:prod": "eas build --platform android --profile production",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.1.2",
@@ -14,7 +15,7 @@
     "expo-build-properties": "~0.14.6",
     "expo-status-bar": "~2.2.3",
     "react": "19.0.0",
-    "react-native": "0.79.2",
+    "react-native": "0.79.6",
     "react-native-safe-area-context": "5.4.0",
     "react-native-webview": "13.13.5"
   },
